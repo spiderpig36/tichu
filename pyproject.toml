@@ -15,15 +15,21 @@ classifiers = [
   "Development Status :: 4 - Beta",
   "Programming Language :: Python",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Programming Language :: Python :: Implementation :: CPython",
   "Programming Language :: Python :: Implementation :: PyPy",
 ]
 dependencies = [
     "tqdm",
     "openai",
+    "pydantic>=2",
     "dotenv",
     "textual>=7.5.0",
 ]
+
+[project.scripts]
+tichu-sim = "tichu.match:main"
 
 [dependency-groups]
 dev = [

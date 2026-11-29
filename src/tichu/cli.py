@@ -3,10 +3,10 @@ from textual.widgets import Footer, Header, Static
 
 from tichu import NUM_PLAYERS
 from tichu.players.driver import advance_player
-from tichu.states.tichu_state import PlayState
 from tichu.players.minimax_player import MiniMaxPlayer
 from tichu.players.player import Player
 from tichu.players.random_player import RandomPlayer
+from tichu.states.tichu_state import PlayState
 from tichu.tichu import InvalidPlayError, Tichu
 
 

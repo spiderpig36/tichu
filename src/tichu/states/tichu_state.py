@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
-from typing import Literal
 from enum import StrEnum
+from typing import Literal
 
 from tichu.card import Card
 from tichu.combination import Combination

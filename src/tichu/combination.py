@@ -58,11 +58,13 @@ class Combination:
             case _:
                 return f"{self.combination_type.name} (Value: {self.value}, Length: {self.length})"
 
-    def __eq__(self, value):
+    def __eq__(self, other):
+        if not isinstance(other, Combination):
+            return NotImplemented
         return (
-            self.combination_type == value.combination_type
-            and self.value == value.value
-            and self.length == value.length
+            self.combination_type == other.combination_type
+            and self.value == other.value
+            and self.length == other.length
         )
 
     def __hash__(self):
@@ -262,11 +264,9 @@ class Combination:
             combination is None
             or combination.combination_type == CombinationType.SINGLE
         ):
-            for value in card_buckets:
+            for value, bucket in card_buckets.items():
                 if value >= min_value:
-                    possible_combinations.extend(
-                        [{card} for card in card_buckets[value]]
-                    )
+                    possible_combinations.extend([{card} for card in bucket])
             if has_phoenix and min_value < DRAGON.value:
                 possible_combinations.append({PHOENIX})
             if has_dragon:
@@ -275,40 +275,34 @@ class Combination:
                 possible_combinations.append({DOG})
 
         if combination is None or combination.combination_type == CombinationType.PAIR:
-            for value in card_buckets:
+            for value, bucket in card_buckets.items():
                 if value >= min_value:
-                    if len(card_buckets[value]) >= 2:
+                    if len(bucket) >= 2:
                         possible_combinations.extend(
-                            [
-                                set(combo)
-                                for combo in combinations(card_buckets[value], 2)
-                            ]
+                            [set(combo) for combo in combinations(bucket, 2)]
                         )
-                    elif len(card_buckets[value]) == 1 and has_phoenix:
+                    elif len(bucket) == 1 and has_phoenix:
                         possible_combinations.extend(
                             [
                                 set(combo) | {PHOENIX}
-                                for combo in combinations(card_buckets[value], 1)
+                                for combo in combinations(bucket, 1)
                             ]
                         )
         if (
             combination is None
             or combination.combination_type == CombinationType.TRIPLE
         ):
-            for value in card_buckets:
+            for value, bucket in card_buckets.items():
                 if value >= min_value:
-                    if len(card_buckets[value]) >= 3:
+                    if len(bucket) >= 3:
                         possible_combinations.extend(
-                            [
-                                set(combo)
-                                for combo in combinations(card_buckets[value], 3)
-                            ]
+                            [set(combo) for combo in combinations(bucket, 3)]
                         )
-                    elif len(card_buckets[value]) == 2 and has_phoenix:
+                    elif len(bucket) == 2 and has_phoenix:
                         possible_combinations.extend(
                             [
                                 set(combo) | {PHOENIX}
-                                for combo in combinations(card_buckets[value], 2)
+                                for combo in combinations(bucket, 2)
                             ]
                         )
         for value, bucket in card_buckets.items():

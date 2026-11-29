@@ -1,6 +1,6 @@
+from collections.abc import Iterable
 from enum import Enum
 from functools import reduce
-from typing import Iterable
 
 NORMAL_CARD_VALUES = range(2, 15)
 SPECIAL_CARD_VALUES = [0, 1, 50, 100]
@@ -66,8 +66,10 @@ class Card:
     def __repr__(self):
         return f"Card(color={self.color}, value={self.value})"
 
-    def __eq__(self, value):
-        return self.color == value.color and self.value == value.value
+    def __eq__(self, other):
+        if not isinstance(other, Card):
+            return NotImplemented
+        return self.color == other.color and self.value == other.value
 
     def __hash__(self):
         return hash((self.color, self.value))

@@ -10,7 +10,6 @@ from tichu.probabilities import (
     get_probability_for_combination_excluding_others,
 )
 
-
 HAND_SIZE = 14
 TRIALS = 150_000
 TARGET_FAILURE_PROBABILITY = 0.001

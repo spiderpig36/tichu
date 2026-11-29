@@ -71,6 +71,22 @@ one state-specific decision for synchronous clients, asking `get_wish()` and
 `get_dragon_recipient()` only in their respective states. Human exchanges now
 return ordered lists rather than sets. The web backend delegates its gameplay lifecycle to this API.
 
+## Headless matches
+
+`tichu-sim` (or `python -m tichu.match`) plays complete matches without the
+Textual interface, which is handy for strategy experiments and regression runs:
+
+```console
+tichu-sim --games 5 --seed 42 --players random,random,greedy,greedy
+tichu-sim --games 100 --players greedy,greedy,greedy,greedy --json > results.json
+```
+
+Seats accept `random`, `greedy` and `minimax` (experimental and slow). Pass
+`--seed` for reproducible decks and decisions, `--goal` to change the winning
+score, and `--bets` to let players call Grand Tichu. Bets are disabled by
+default because the built-in strategies call them at random; those bets usually
+lose and make the target score unreachable.
+
 
 ### Legal move queries and Phoenix resolution
 

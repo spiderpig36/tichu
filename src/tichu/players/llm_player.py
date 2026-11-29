@@ -1,5 +1,6 @@
 import os
 import random
+from pathlib import Path
 from typing import Literal
 
 from dotenv import load_dotenv
@@ -13,6 +14,27 @@ from tichu.states.tichu_state import CardPlay, TichuState
 
 class InvalidLLMResponse(Exception):
     """Raised when the LLM returns an invalid response."""
+
+
+def rules_path() -> Path:
+    """Locate the rules document used to build the LLM prompt.
+
+    Returns:
+        The first existing ``rules.md``: the repository root of a source
+        checkout, the installed package directory, or the working directory.
+    Raises:
+        FileNotFoundError: No candidate contains ``rules.md``.
+    """
+    candidates = [
+        Path(__file__).resolve().parents[3] / "rules.md",
+        Path(__file__).resolve().parent / "rules.md",
+        Path.cwd() / "rules.md",
+    ]
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    searched = ", ".join(str(candidate) for candidate in candidates)
+    raise FileNotFoundError(f"Could not find rules.md (searched: {searched}).")
 
 
 class LLMPlay(BaseModel):
@@ -31,10 +53,8 @@ class LLMPlayer(Player):
 
     def get_card_play(self, game_state: TichuState) -> CardPlay:
         player_state = game_state.get_player_state(self.player_idx)
-        # Load rules from file
-        rules_path = os.path.join(os.path.dirname(__file__), "..", "..", "rules.md")
-        with open(rules_path, encoding="utf-8") as f:
-            rules = f.read()
+        with rules_path().open(encoding="utf-8") as rules_file:
+            rules = rules_file.read()
 
         prompt = f"""
 Game Rules:

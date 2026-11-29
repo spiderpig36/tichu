@@ -1,16 +1,15 @@
 import copy
-from enum import Enum
 import random
+from enum import Enum
 
 from tichu import HAND_SIZE, NUM_PLAYERS
 from tichu.card import DRAGON, MAH_JONG, NORMAL_CARD_VALUES
 from tichu.combination import Combination
+from tichu.players.driver import apply_card_decision
 from tichu.players.player import Player
 from tichu.probabilities import get_probability_for_combination
+from tichu.states.tichu_state import CardPlay, PlayState, TichuState
 from tichu.tichu import Tichu
-from tichu.players.driver import apply_card_decision
-from tichu.states.tichu_state import PlayState
-from tichu.states.tichu_state import CardPlay, TichuState
 
 
 class MiniMax(Enum):
@@ -22,9 +21,33 @@ MINI_MAX_DEPTH = 4
 
 
 class MiniMaxPlayer(Player):
+    def __init__(
+        self,
+        name: str = "Anonymous",
+        rng: random.Random | None = None,
+        depth: int = MINI_MAX_DEPTH,
+        bets: bool = True,
+    ):
+        """Configure an experimental lookahead player.
+
+        Parameters:
+            name: Display name of the player.
+            rng: Random source for setup decisions; defaults to module-level random.
+            depth: Number of half-moves searched from each candidate play.
+            bets: Whether to allow a Grand Tichu call.
+        """
+        super().__init__(name)
+        self.rng = rng if rng is not None else random
+        if depth < 1:
+            raise ValueError("MiniMax depth must be at least one.")
+        self.depth = depth
+        self.bets = bets
+
     def get_card_play(self, game_state: TichuState) -> CardPlay:
         game = Tichu.from_state(game_state, simulated_player_idx=self.player_idx)
-        return self.mini_max(MiniMax.MAX, game, [game.state], depth=MINI_MAX_DEPTH)[1]
+        return self.mini_max(
+            MiniMax.MAX, game, [game.state], depth=self.depth
+        )[1]
 
     def mini_max(
         self, type: MiniMax, game: Tichu, game_state_stack: list[TichuState], depth: int
@@ -87,12 +110,17 @@ class MiniMaxPlayer(Player):
             game.state = copy.deepcopy(game_state)
             apply_card_decision(game, game_state.current_player_idx, play)
             if game.state.play_state == PlayState.WISH:
+                owner = game.state.decision_player_idx
+                if owner is None:
+                    raise ValueError("Pending wish has no owner.")
                 game.select_wish(
-                    game.state.decision_player_idx,
+                    owner,
                     play[1] if not isinstance(play, str) else None,
                 )
             if game.state.play_state == PlayState.DRAGON:
                 winner = game.state.decision_player_idx
+                if winner is None:
+                    raise ValueError("Pending Dragon decision has no owner.")
                 game.select_dragon_recipient(winner, (winner + 1) % NUM_PLAYERS)
             if depth == 1 or game.end_of_round:
                 if self.player_idx is None:
@@ -153,7 +181,9 @@ class MiniMaxPlayer(Player):
         )
 
     def get_grand_tichu_play(self, game_state: TichuState):
-        return random.choice(["pass", "grand_tichu"])
+        if not self.bets:
+            return "pass"
+        return self.rng.choice(["pass", "grand_tichu"])
 
     def get_push_play(self, game_state: TichuState) -> list[int]:
-        return random.sample(range(HAND_SIZE), NUM_PLAYERS - 1)
+        return self.rng.sample(range(HAND_SIZE), NUM_PLAYERS - 1)

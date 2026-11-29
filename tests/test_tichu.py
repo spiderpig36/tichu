@@ -5,9 +5,11 @@ import pytest
 
 from tichu.card import DOG, DRAGON, MAH_JONG, PHOENIX, Card, Color
 from tichu.combination import Combination, CombinationType
+from tichu.players.greedy_player import GreedyPlayer
 from tichu.players.player import Player
 from tichu.players.random_player import RandomPlayer
-from tichu.players.greedy_player import GreedyPlayer
+from tichu.states.player_state import Hand
+from tichu.states.tichu_state import PlayState
 from tichu.tichu import (
     GRAND_TICHU_SCORE,
     HAND_SIZE,
@@ -16,8 +18,6 @@ from tichu.tichu import (
     InvalidPlayError,
     Tichu,
 )
-from tichu.states.player_state import Hand
-from tichu.states.tichu_state import PlayState
 
 
 def submit_decision(game, seat, decision):

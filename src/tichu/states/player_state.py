@@ -59,7 +59,7 @@ class Hand(set[Card]):
         super().remove(element)
         self.length -= 1
 
-    def discard(self, element: Card) -> None:
+    def discard(self, element: object) -> None:
         """Discard a card and decrease logical length when it was present.
 
         Parameters:

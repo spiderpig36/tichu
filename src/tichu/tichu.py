@@ -456,6 +456,9 @@ class Tichu:
             else:
                 self._finish_trick()
         elif dog:
+            # The Dog has no trick value: it is discarded while the partner leads.
+            # Keep it with its owner so all 56 cards remain accounted for.
+            self.state.player_states[player_idx].card_stack.add(DOG)
             self.state.card_stack.clear()
             self.state.current_combination = None
             partner = (player_idx + 2) % NUM_PLAYERS

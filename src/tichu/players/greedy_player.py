@@ -1,5 +1,7 @@
 """A lightweight engine player that favors shedding cards over lookahead."""
 
+import random
+
 from tichu import NUM_PLAYERS
 from tichu.card import DRAGON, MAH_JONG, NORMAL_CARD_VALUES, PHOENIX, Card
 from tichu.combination import Combination
@@ -11,13 +13,20 @@ from tichu.states.tichu_state import CardPlay, TichuState
 class GreedyPlayer(RandomPlayer):
     """Prefer larger plays, then lower ranks, while reusing RandomPlayer's setup decisions."""
 
-    def __init__(self, name: str = "Anonymous"):
+    def __init__(
+        self,
+        name: str = "Anonymous",
+        rng: random.Random | None = None,
+        bets: bool = True,
+    ):
         """Initialize a greedy player with an identifiable strategy type.
 
         Parameters:
             name: Display name of the player.
+            rng: Random source for setup decisions; defaults to module-level random.
+            bets: Whether the inherited setup may call Grand Tichu.
         """
-        super().__init__(name)
+        super().__init__(name, rng=rng, bets=bets)
         self.player_type = PlayerType.GREEDY
 
     @staticmethod
@@ -63,6 +72,8 @@ class GreedyPlayer(RandomPlayer):
         )
         argument = None
         if DRAGON in chosen:
+            if self.player_idx is None:
+                raise ValueError("Player index not set.")
             argument = (self.player_idx + 1) % NUM_PLAYERS
         elif MAH_JONG in chosen:
             argument = max(
