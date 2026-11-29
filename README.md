@@ -85,3 +85,17 @@ previous combination's value plus one half, or 1.5 on an empty table, and cannot
 beat Dragon. `Combination.possible_plays()` shares this classifier with engine
 validation and computer players. Normal hands use cached subset enumeration;
 expanded simulation hands retain the existing structured candidate generator.
+
+## Automatic web app releases
+
+Pushing to `main` runs `.github/workflows/rebuild-web.yml`. It advances the exact
+engine revision recorded in `spiderpig36/tichu-web` and pushes that dependency
+commit, which starts the web app's tests and image builds. No manual edit of
+`engine-revision` is required. Older queued engine runs are skipped and concurrent
+web changes are preserved.
+
+The workflow's encrypted `TICHU_WEB_SSH_KEY` secret is a deploy key scoped to the
+web repository. It grants no infrastructure repository or cluster access. The
+web workflow publishes successful builds to GHCR; cluster-side Argo CD Image
+Updater and Argo CD handle deployment. Provisioning and generated workflows are
+maintained in the private infrastructure repository.
