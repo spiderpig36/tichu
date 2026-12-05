@@ -86,16 +86,18 @@ beat Dragon. `Combination.possible_plays()` shares this classifier with engine
 validation and computer players. Normal hands use cached subset enumeration;
 expanded simulation hands retain the existing structured candidate generator.
 
-## Automatic web app releases
+## Python package releases
 
-Pushing to `main` runs `.github/workflows/rebuild-web.yml`. It advances the exact
-engine revision recorded in `spiderpig36/tichu-web` and pushes that dependency
-commit, which starts the web app's tests and image builds. No manual edit of
-`engine-revision` is required. Older queued engine runs are skipped and concurrent
-web changes are preserved.
+Push a stable tag such as `v0.0.1` to publish Python package version `0.0.1`.
+`.github/workflows/release.yml` builds and tests the installed wheel, publishes
+the wheel and source distribution in a GitHub Release, and deploys the complete
+package index to <https://spiderpig36.github.io/tichu/simple/> using GitHub Pages.
+The release contains checksums and `release.json` metadata. Published package
+files are immutable; fixes use a new tag. Branch pushes and pull requests run
+checks without publishing a release.
 
-The workflow's encrypted `TICHU_WEB_SSH_KEY` secret is a deploy key scoped to the
-web repository. It grants no infrastructure repository or cluster access. The
-web workflow publishes successful builds to GHCR; cluster-side Argo CD Image
-Updater and Argo CD handle deployment. Provisioning and generated workflows are
+The web app consumes the package through a normal Python version requirement
+and its lockfile. Engine releases do not modify the web repository or trigger a
+web deployment. Publishing uses short-lived GitHub Actions credentials and Pages
+OIDC; no cross-repository SSH key is required. Release workflow generation is
 maintained in the private infrastructure repository.
